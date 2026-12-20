@@ -91,6 +91,11 @@ monitor-ctl status
 - **电脑端没有窗口/截图**：确认使用 Niri 会话且 `niri`、`grim`、`ffmpeg`、`notify-send` 在 PATH 中；`screenshot.mode` 见 `desktop/README.md`。
 - **构建提示 minSdk/compileSdk**：请使用较新的 Flutter SDK（3.x，Dart `^3.14.3`）和 JDK 17。
 
-## License
+## License 与开源协议
 
-代码采用 [MIT License](LICENSE)。第三方依赖遵循各自协议（OkHttp、ZXing、Leaflet 等；Flutter 依赖见各 `pubspec.yaml`）。
+- **本项目源代码**：以 [MIT License](LICENSE) 发布，Copyright (c) 2026 MCdianhei。你可以自由使用、修改、分发和商用，但需保留版权声明与许可声明。
+- **第三方组件**：不重新授权。Android 端使用 Flutter/Dart（BSD-3-Clause）、OkHttp/Okio（Apache-2.0）、ZXing Core（Apache-2.0）、AndroidX/Kotlin（Apache-2.0）等；桌面端使用 Python 标准库（PSF License）和 `websockets`（BSD-3-Clause），并调用系统提供的 `niri`、`grim`、`ffmpeg`、`notify-send`。完整清单和许可证文本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 `licenses/`。
+- **不包含的内容**：本仓库不包含任何实际部署的服务器地址、设备令牌、viewer/admin 令牌、用户数据、个人域名证书或签名密钥；这些内容及其使用规则由部署者自行负责。
+- **名称与标识**：`cxm`、`MCdianhei` 等名称/标识仅用于识别本项目，不授予商标许可；请勿用它们暗示官方背书。
+- **贡献**：提交 PR 即表示同意以 MIT License 授权你的贡献；提交前请阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+- **免责声明**：软件按「现状」提供，不附带任何明示或暗示担保；部署和使用者需自行确认所在地区关于设备监测、定位与隐私的法律法规，并获得被监测设备使用者的同意。

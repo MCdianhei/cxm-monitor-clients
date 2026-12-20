@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Desktop monitoring agent for Fedora + Niri.
 
 Reports focused application, heartbeat and optional location to the

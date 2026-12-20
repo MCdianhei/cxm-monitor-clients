@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 package com.cui.self_monitor
 
 import android.content.ComponentName
