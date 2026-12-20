@@ -1,0 +1,25 @@
+{
+  "server_url": "https://api.example.com",
+  "token": "",
+  "heartbeat_interval_sec": 30,
+  "app_poll_interval_sec": 2,
+  "app_report_interval_sec": 60,
+  "ignore_apps": [],
+  "ignore_titles": [],
+  "screenshot": {
+    "enabled": true,
+    "mode": "screen",
+    "max_width": 1280,
+    "jpeg_quality": 4
+  },
+  "notify": {
+    "enabled": true
+  },
+  "location": {
+    "enabled": false,
+    "lat": null,
+    "lon": null,
+    "interval_sec": 300,
+    "ip_geolocation": false
+  }
+}

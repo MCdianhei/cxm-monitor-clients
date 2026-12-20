@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">设备监测</string>
+    <string name="quick_record_short">快速记录</string>
+    <string name="quick_record_long">快速记录一条想法（保存为文章草稿）</string>
+</resources>

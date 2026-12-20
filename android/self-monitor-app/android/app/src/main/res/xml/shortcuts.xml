@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_record"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/quick_record_short"
+        android:shortcutLongLabel="@string/quick_record_long">
+        <intent
+            android:action="com.cui.self_monitor.QUICK_RECORD"
+            android:targetPackage="com.cui.self_monitor"
+            android:targetClass="com.cui.self_monitor.MainActivity" />
+    </shortcut>
+</shortcuts>

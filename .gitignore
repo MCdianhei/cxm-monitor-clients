@@ -1,0 +1,15 @@
+# build / IDE / local files
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/.flutter-plugins*
+**/local.properties
+**/*.iml
+**/GeneratedPluginRegistrant.java
+**/__pycache__/
+*.pyc
+*.log
+.DS_Store
+key.properties
+*.keystore
+*.jks

@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+APP_DIR="${HOME}/.local/share/home-monitor"
+VENV="${APP_DIR}/.venv"
+AGENT="${APP_DIR}/agent.py"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/home-monitor"
+PID_FILE="$STATE/agent.pid"
+LOG_FILE="$STATE/agent.log"
+START_LOG="$STATE/startup.log"
+CONFIG="${MONITOR_CONFIG:-$HOME/.config/home-monitor/config.json}"
+
+ensure_dirs() { mkdir -p "$STATE"; }
+
+is_running() {
+  [[ -f "$PID_FILE" ]] || return 1
+  local pid
+  pid=$(cat "$PID_FILE" 2>/dev/null || true)
+  [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null
+}
+
+cmd_start() {
+  ensure_dirs
+  if is_running; then
+    echo "home-monitor agent 已在运行 (pid $(cat "$PID_FILE"))"
+    return 0
+  fi
+  rm -f "$PID_FILE"
+  nohup setsid "$VENV/bin/python" "$AGENT" --config "$CONFIG" >>"$START_LOG" 2>&1 </dev/null &
+  sleep 0.6
+  if is_running; then
+    echo "home-monitor agent 已启动 (pid $(cat "$PID_FILE"))"
+  else
+    echo "启动失败，查看 $START_LOG 和 $LOG_FILE" >&2
+    tail -n 8 "$START_LOG" >&2 || true
+    return 1
+  fi
+}
+
+cmd_stop() {
+  if ! is_running; then
+    echo "home-monitor agent 未运行"
+    rm -f "$PID_FILE"
+    return 0
+  fi
+  local pid
+  pid=$(cat "$PID_FILE")
+  kill "$pid" 2>/dev/null || true
+  for _ in $(seq 1 30); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -9 "$pid" 2>/dev/null || true
+  fi
+  rm -f "$PID_FILE"
+  echo "home-monitor agent 已停止"
+}
+
+cmd_status() {
+  if is_running; then
+    echo "agent: 运行中 (pid $(cat "$PID_FILE"))"
+  else
+    echo "agent: 已停止"
+  fi
+  if [[ -f "$STATE/status.json" ]]; then
+    python3 - "$STATE/status.json" <<'PY'
+import json, sys, time
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+def ts(v):
+    return time.strftime("%m-%d %H:%M:%S", time.localtime(v)) if v else "—"
+print("服务器:", d.get("server_url"))
+print("WebSocket:", "已连接" if d.get("ws_connected") else "未连接")
+print("设备ID:", d.get("device_id"))
+print("当前应用:", d.get("focused_app") or "—")
+print("最近心跳:", ts(d.get("last_heartbeat_ts")))
+print("最近应用上报:", ts(d.get("last_usage_ts")))
+print("最近截图:", ts(d.get("last_screenshot_ts")))
+print("最近位置:", ts(d.get("last_location_ts")))
+if d.get("outbox"):
+    print("待补传:", d.get("outbox"), "条")
+if d.get("last_error"):
+    print("最近错误:", d.get("last_error"))
+PY
+  fi
+}
+
+cmd_config() {
+  echo "配置: $CONFIG"
+  if [[ -f "$CONFIG" ]]; then
+    python3 - "$CONFIG" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))
+d["token"] = (d.get("token", "")[:6] + "…") if d.get("token") else "(未设置)"
+print(json.dumps(d, ensure_ascii=False, indent=2))
+PY
+  else
+    echo "配置文件不存在"
+  fi
+}
+
+case "${1:-status}" in
+  start) cmd_start ;;
+  stop) cmd_stop ;;
+  restart) cmd_stop; sleep 0.2; cmd_start ;;
+  status) cmd_status ;;
+  config) cmd_config ;;
+  logs) ensure_dirs; tail -n "${2:-50}" "$LOG_FILE" ;;
+  logf) ensure_dirs; tail -f "$LOG_FILE" ;;
+  *)
+    echo "用法: monitor-ctl {start|stop|restart|status|config|logs [行数]|logf}" >&2
+    exit 2
+    ;;
+esac
